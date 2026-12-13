@@ -22,7 +22,7 @@ class RegisterWithTokenView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final title = "Регистрация по токену";
-    final privacyPolicyUrl = 'https://matrix.cynk.ru/_matrix/consent';
+    final privacyPolicyUrl = 'https://api.cynk.space/_matrix/consent';
 
     return LoginScaffold(
       appBar: AppBar(

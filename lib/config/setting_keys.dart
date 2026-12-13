@@ -22,7 +22,7 @@ enum AppSettings<T> {
   unifiedPushEndpoint<String>('ru.cynk.unifiedpush.endpoint', ''),
   pushNotificationsGatewayUrl<String>(
     'pushNotificationsGatewayUrl',
-    'https://matrix.cynk.ru/_matrix/push/v1/notify',
+    'https://api.cynk.space/_matrix/push/v1/notify',
   ),
   pushNotificationsPusherFormat<String>(
     'pushNotificationsPusherFormat',
@@ -48,7 +48,7 @@ enum AppSettings<T> {
   displayChatDetailsColumn('ru.cynk.display_chat_details_column', false),
   // AppConfig-mirrored settings
   applicationName<String>('ru.cynk.application_name', 'Cynk'),
-  defaultHomeserver<String>('ru.cynk.default_homeserver', 'matrix.cynk.ru'),
+  defaultHomeserver<String>('ru.cynk.default_homeserver', 'api.cynk.space'),
   // colorSchemeSeed stored as ARGB int
   colorSchemeSeedInt<int>('ru.cynk.color_scheme_seed', 0xFF448AFF),
   emojiSuggestionLocale<String>('emoji_suggestion_locale', ''),

@@ -36,7 +36,7 @@ class BadgeCache {
     // Загружаем свежие данные
     try {
       final response = await client.httpClient.get(
-        Uri.parse('https://matrix.cynk.ru/_matrix/client/v3/profile/$userId'),
+        Uri.parse('https://api.cynk.space/_matrix/client/v3/profile/$userId'),
       );
       
       Map<String, dynamic> data;

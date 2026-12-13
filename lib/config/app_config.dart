@@ -12,7 +12,7 @@ abstract class AppConfig {
   static const bool enableRegistration = true;
   static const bool hideTypingUsernames = false;
 
-  static const String inviteLinkPrefix = 'https://matrix.cynk.ru/#/';
+  static const String inviteLinkPrefix = 'https://api.cynk.space/#/';
   static const String deepLinkPrefix = 'cynk://chat/';
   static const String schemePrefix = 'matrix:';
   static const String pushNotificationsChannelId = 'fluffychat_push';
@@ -66,6 +66,6 @@ abstract class AppConfig {
   static const String mainIsolatePortName = 'main_isolate';
   static const String pushIsolatePortName = 'push_isolate';
 
-  static const String mainServer = 'https://matrix.cynk.ru';
+  static const String mainServer = 'https://api.cynk.space';
   static const String devServer = 'https://s.dev.cynk.ru';
 }

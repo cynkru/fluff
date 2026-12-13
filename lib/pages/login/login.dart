@@ -37,7 +37,7 @@ class LoginController extends State<Login> {
     // ===== ДОБАВЛЯЕМ ДОМЕН АВТОМАТИЧЕСКИ =====
     String username = usernameController.text;
     if (username.isNotEmpty && !username.contains('@') && !username.contains(':')) {
-      username = '@$username:matrix.cynk.ru';
+      username = '@$username:api.cynk.space';
       usernameController.text = username; // обновляем поле
     }
     // ========================================

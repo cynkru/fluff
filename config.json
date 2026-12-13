@@ -1,6 +1,6 @@
 {
   "applicationName": "Cynk",
-  "defaultHomeserver": "matrix.cynk.ru",
+  "defaultHomeserver": "api.cynk.space",
   "privacyUrl": "https://github.com/krille-chan/fluffychat/blob/main/PRIVACY.md",
   "audioRecordingNumChannels": 1,
   "audioRecordingAutoGain": true,

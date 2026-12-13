@@ -42,7 +42,7 @@ class RegisterController extends State<RegisterWithToken> {
   String? confirmPassword;
 
   // URL политики конфиденциальности
-  final String privacyPolicyUrl = 'https://matrix.cynk.ru/_matrix/consent';
+  final String privacyPolicyUrl = 'https://api.cynk.space/_matrix/consent';
 
   void toggleShowPassword() =>
       setState(() => showPassword = !loading && !showPassword);
