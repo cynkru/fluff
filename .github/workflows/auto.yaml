@@ -94,6 +94,10 @@ jobs:
         run: flutter pub get
         
       - name: Build Linux (debug)
+        env:
+          CFLAGS: -march=x86-64-v2 -mtune=generic
+          CXXFLAGS: -march=x86-64-v2 -mtune=generic
+          RUSTFLAGS: -C target-cpu=x86-64-v2
         run: flutter build linux --debug
         
       - name: Create tar.gz archive
