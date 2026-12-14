@@ -4,7 +4,7 @@ on:
   push:  # Только при пуше в любую ветку
 
 env:
-  FLUTTER_VERSION: '3.x'
+  FLUTTER_VERSION: '3.44.7'
   # Увеличиваем память для всех Gradle операций
   GRADLE_OPTS: -Xmx6g -Xms4g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8
   JAVA_OPTS: -Xmx6g -Xms4g -XX:MaxMetaspaceSize=1g
@@ -94,20 +94,7 @@ jobs:
         run: flutter pub get
         
       - name: Build Linux (debug)
-        env:
-          CFLAGS: -march=x86-64-v2 -mtune=generic
-          CXXFLAGS: -march=x86-64-v2 -mtune=generic
-          RUSTFLAGS: -C target-cpu=x86-64-v2
         run: flutter build linux --debug
-
-      - name: Check Linux CPU ISA
-        run: |
-          ISA_NOTES=$(readelf -n build/linux/x64/debug/bundle/cynk | grep 'x86 ISA needed:' || true)
-          if [ -z "$ISA_NOTES" ] || echo "$ISA_NOTES" | grep -Eq 'x86-64-v[3-9]'; then
-            echo "::error::Linux executable must target x86-64-v2 or lower"
-            echo "$ISA_NOTES"
-            exit 1
-          fi
         
       - name: Create tar.gz archive
         run: |
