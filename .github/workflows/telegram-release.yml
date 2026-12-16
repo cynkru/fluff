@@ -19,22 +19,24 @@ jobs:
           import json
           import urllib.request
 
-          release = json.loads(os.environ["GITHUB_EVENT_PATH"])
-          release = release["release"]
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+              event = json.load(f)
+
+          release = event["release"]
           repo = os.environ["GITHUB_REPOSITORY"]
 
           text = (
-              f"🚀 <b>Новый релиз!</b>\n\n"
-              f"📦 <b>{repo}</b>\n"
-              f"🏷 Версия: <code>{release['tag_name']}</code>\n\n"
+              f"🚀 *Новый релиз!*\n\n"
+              f"📦 *{repo}*\n"
+              f"🏷 Версия: `{release['tag_name']}`\n\n"
               f"{release.get('body') or 'Описание отсутствует'}\n\n"
-              f"🔗 <a href=\"{release['html_url']}\">Открыть релиз</a>"
+              f"🔗 [Открыть релиз]({release['html_url']})"
           )
 
           data = {
               "chat_id": os.environ["CHAT_ID"],
               "text": text,
-              "parse_mode": "HTML",
+              "parse_mode": "Markdown",
               "disable_web_page_preview": True
           }
 
