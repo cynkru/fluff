@@ -13,24 +13,23 @@ jobs:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
+          REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
         run: |
           python3 - <<'PY'
           import os
           import json
+          import urllib.error
           import urllib.request
-
-          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
-              event = json.load(f)
-
-          release = event["release"]
-          repo = os.environ["GITHUB_REPOSITORY"]
 
           text = (
               f"🚀 *Новый релиз!*\n\n"
-              f"📦 *{repo}*\n"
-              f"🏷 Версия: `{release['tag_name']}`\n\n"
-              f"{release.get('body') or 'Описание отсутствует'}\n\n"
-              f"🔗 [Открыть релиз]({release['html_url']})"
+              f"📦 *{os.environ['REPOSITORY']}*\n"
+              f"🏷 Версия: `{os.environ['RELEASE_TAG']}`\n\n"
+              f"{os.environ.get('RELEASE_BODY') or 'Описание отсутствует'}\n\n"
+              f"🔗 [Открыть релиз]({os.environ['RELEASE_URL']})"
           )
 
           data = {
@@ -43,14 +42,30 @@ jobs:
           if os.environ.get("THREAD_ID"):
               data["message_thread_id"] = int(os.environ["THREAD_ID"])
 
-          request = urllib.request.Request(
-              f"https://api.telegram.org/bot{os.environ['BOT_TOKEN']}/sendMessage",
-              data=json.dumps(data).encode(),
-              headers={"Content-Type": "application/json"}
-          )
+          def send_message(payload):
+              request = urllib.request.Request(
+                  f"https://api.telegram.org/bot{os.environ['BOT_TOKEN']}/sendMessage",
+                  data=json.dumps(payload).encode(),
+                  headers={"Content-Type": "application/json"}
+              )
+              try:
+                  with urllib.request.urlopen(request) as response:
+                      result = json.loads(response.read())
+              except urllib.error.HTTPError as error:
+                  result = json.loads(error.read())
+                  description = result.get("description", "").lower()
+                  if (
+                      error.code == 400
+                      and payload.get("parse_mode") == "Markdown"
+                      and "parse entities" in description
+                  ):
+                      payload.pop("parse_mode")
+                      return send_message(payload)
+                  raise RuntimeError(f"Telegram API returned HTTP {error.code}: {result}") from error
 
-          with urllib.request.urlopen(request) as response:
-              result = json.loads(response.read())
               if not result["ok"]:
                   raise RuntimeError(result)
+              return result
+
+          send_message(data)
           PY
