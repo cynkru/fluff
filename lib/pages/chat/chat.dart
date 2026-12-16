@@ -28,7 +28,6 @@ import 'package:cynk/utils/file_selector.dart';
 import 'package:cynk/utils/matrix_sdk_extensions/event_extension.dart';
 import 'package:cynk/utils/matrix_sdk_extensions/filtered_timeline_extension.dart';
 import 'package:cynk/utils/matrix_sdk_extensions/matrix_locals.dart';
-import 'package:cynk/utils/other_party_can_receive.dart';
 import 'package:cynk/utils/platform_infos.dart';
 import 'package:cynk/utils/show_scaffold_dialog.dart';
 import 'package:cynk/widgets/adaptive_dialogs/show_modal_action_popup.dart';
@@ -268,21 +267,6 @@ class ChatController extends State<ChatPageWithRoom>
   void _shareItems([_]) {
     final shareItems = widget.shareItems;
     if (shareItems == null || shareItems.isEmpty) return;
-    if (!room.otherPartyCanReceiveMessages) {
-      final theme = Theme.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: theme.colorScheme.errorContainer,
-          closeIconColor: theme.colorScheme.onErrorContainer,
-          content: Text(
-            L10n.of(context).otherPartyNotLoggedIn,
-            style: TextStyle(color: theme.colorScheme.onErrorContainer),
-          ),
-          showCloseIcon: true,
-        ),
-      );
-      return;
-    }
     for (final item in shareItems) {
       if (item is FileShareItem) continue;
       if (item is TextShareItem) room.sendTextEvent(item.value);
@@ -493,7 +477,6 @@ class ChatController extends State<ChatPageWithRoom>
         _showScrollUpMaterialBanner(eventContextId!);
       }
     }
-    timeline!.requestKeys(onlineKeyBackupOnly: false);
     if (room.markedUnread) room.markUnread(false);
 
     return;
@@ -920,16 +903,16 @@ class ChatController extends State<ChatPageWithRoom>
   bool get canRedactSelectedEvents {
     if (isArchived) return false;
     if (selectedEvents.isEmpty) return false;
-    
+
     final currentUserId = sendingClient.userID;
-    
+
     for (final event in selectedEvents) {
       // Нельзя удалять неотправленные
       if (!event.status.isSent) return false;
-      
+
       // Нельзя удалять уже удалённые
       if (event.redacted) return false;
-      
+
       // ✅ Своё ИЛИ есть права на удаление (модератор)
       if (event.senderId != currentUserId && !event.canRedact) {
         return false;
@@ -945,22 +928,22 @@ class ChatController extends State<ChatPageWithRoom>
     // 1. Базовые проверки
     if (isArchived) return false;
     if (selectedEvents.length != 1) return false;
-    
+
     final event = selectedEvents.first;
-    
+
     // 2. Проверка, что событие отправлено
     if (!event.status.isSent) return false;
-    
+
     // 3. Проверка, что это текстовое сообщение
     if (event.type != EventTypes.Message) return false;
-    
+
     // 4. Проверка, что сообщение не удалено
     if (event.redacted) return false;
-    
+
     // 5. ✅ Проверяем, что это своё сообщение
     final currentUserId = sendingClient.userID;
     if (event.senderId != currentUserId) return false;
-    
+
     return true;
   }
 

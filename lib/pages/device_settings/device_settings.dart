@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:collection/collection.dart' show IterableExtension;
-import 'package:matrix/encryption.dart';
 import 'package:matrix/matrix.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import 'package:cynk/l10n/l10n.dart';
 import 'package:cynk/pages/device_settings/device_settings_view.dart';
-import 'package:cynk/pages/key_verification/key_verification_dialog.dart';
 import 'package:cynk/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:cynk/widgets/adaptive_dialogs/show_text_input_dialog.dart';
 import 'package:cynk/widgets/future_loading_dialog.dart';
@@ -29,22 +27,6 @@ class DevicesSettingsController extends State<DevicesSettings> {
   }
 
   void reload() => setState(() => devices = null);
-
-  bool? chatBackupEnabled;
-
-  @override
-  void initState() {
-    _checkChatBackup();
-    super.initState();
-  }
-
-  void _checkChatBackup() async {
-    final client = Matrix.of(context).client;
-    final state = await client.getCryptoIdentityState();
-    setState(() {
-      chatBackupEnabled = state.initialized && !state.connected;
-    });
-  }
 
   void removeDevicesAction(List<Device> devices) async {
     final client = Matrix.of(context).client;
@@ -102,52 +84,6 @@ class DevicesSettingsController extends State<DevicesSettings> {
     if (success.error == null) {
       reload();
     }
-  }
-
-  void verifyDeviceAction(Device device) async {
-    final consent = await showOkCancelAlertDialog(
-      context: context,
-      title: L10n.of(context).verifyOtherDevice,
-      message: L10n.of(context).verifyOtherDeviceDescription,
-      okLabel: L10n.of(context).ok,
-      cancelLabel: L10n.of(context).cancel,
-    );
-    if (consent != OkCancelResult.ok) return;
-    final req = await Matrix.of(context)
-        .client
-        .userDeviceKeys[Matrix.of(context).client.userID!]!
-        .deviceKeys[device.deviceId]!
-        .startVerification();
-    req.onUpdate = () {
-      if ({
-        KeyVerificationState.error,
-        KeyVerificationState.done,
-      }.contains(req.state)) {
-        setState(() {});
-      }
-    };
-    await KeyVerificationDialog(request: req).show(context);
-  }
-
-  void blockDeviceAction(Device device) async {
-    final key = Matrix.of(context)
-        .client
-        .userDeviceKeys[Matrix.of(context).client.userID!]!
-        .deviceKeys[device.deviceId]!;
-    if (key.directVerified) {
-      await key.setVerified(false);
-    }
-    await key.setBlocked(true);
-    setState(() {});
-  }
-
-  void unblockDeviceAction(Device device) async {
-    final key = Matrix.of(context)
-        .client
-        .userDeviceKeys[Matrix.of(context).client.userID!]!
-        .deviceKeys[device.deviceId]!;
-    await key.setBlocked(false);
-    setState(() {});
   }
 
   bool _isOwnDevice(Device userDevice) =>

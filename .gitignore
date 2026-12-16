@@ -1,0 +1,20 @@
+# Flutter and Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+/build/
+/coverage/
+lib/l10n/l10n*.dart
+
+# IDE and OS files
+*.iml
+.idea/
+.DS_Store
+
+# Platform-generated files
+**/Flutter/ephemeral/
+**/Pods/
+android/local.properties
+
+build/

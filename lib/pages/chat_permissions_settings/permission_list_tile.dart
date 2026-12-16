@@ -60,8 +60,6 @@ class PermissionsListTile extends StatelessWidget {
           return L10n.of(context).editRoomAvatar;
         case EventTypes.RoomTombstone:
           return L10n.of(context).replaceRoomWithNewerVersion;
-        case EventTypes.Encryption:
-          return L10n.of(context).enableEncryption;
         case 'm.room.server_acl':
           return L10n.of(context).editBlockedServers;
       }

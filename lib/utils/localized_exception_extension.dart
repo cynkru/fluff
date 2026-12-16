@@ -5,11 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:http/http.dart';
-import 'package:matrix/encryption.dart';
 import 'package:matrix/matrix.dart';
 
 import 'package:cynk/l10n/l10n.dart';
-import 'package:cynk/utils/other_party_can_receive.dart';
 import 'uia_request_manager.dart';
 
 extension LocalizedExceptionExtension on Object {
@@ -36,9 +34,6 @@ extension LocalizedExceptionExtension on Object {
         context,
       ).fileIsTooBigForServer(_formatFileSize(exception.maxFileSize));
     }
-    if (this is OtherPartyCanNotReceiveMessages) {
-      return L10n.of(context).otherPartyNotLoggedIn;
-    }
     if (this is MatrixException) {
       switch ((this as MatrixException).error) {
         case MatrixError.M_FORBIDDEN:
@@ -54,9 +49,6 @@ extension LocalizedExceptionExtension on Object {
           }
           return (this as MatrixException).errorMessage;
       }
-    }
-    if (this is InvalidPassphraseException) {
-      return L10n.of(context).wrongRecoveryKey;
     }
     if (this is PlatformException) {
       if ((this as PlatformException).code == 'CANCELED') {

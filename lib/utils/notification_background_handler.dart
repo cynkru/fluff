@@ -4,7 +4,6 @@ import 'dart:ui';
 
 import 'package:collection/collection.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_vodozemac/flutter_vodozemac.dart' as vod;
 import 'package:go_router/go_router.dart';
 import 'package:matrix/matrix.dart';
 
@@ -16,8 +15,6 @@ import 'package:cynk/utils/platform_infos.dart';
 import 'package:cynk/utils/push_helper.dart';
 import '../config/app_config.dart';
 import '../config/setting_keys.dart';
-
-bool _vodInitialized = false;
 
 extension NotificationResponseJson on NotificationResponse {
   String toJsonString() => jsonEncode({
@@ -74,10 +71,6 @@ void notificationTapBackground(
     AppConfig.pushIsolatePortName,
   );
 
-  if (!_vodInitialized) {
-    await vod.init();
-    _vodInitialized = true;
-  }
   final store = await AppSettings.init();
   final client = (await ClientManager.getClients(
     initialize: false,
@@ -150,7 +143,6 @@ Future<void> notificationTap(
       }
       await client.roomsLoading;
       await client.accountDataLoading;
-      await client.userDeviceKeysLoading;
       final room = client.getRoomById(roomId);
       if (room == null) {
         throw Exception(

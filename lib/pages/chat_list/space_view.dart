@@ -224,7 +224,6 @@ class _SpaceViewState extends State<SpaceView> {
           );
         } else {
           roomId = await client.createGroupChat(
-            enableEncryption: !isPublicSpace,
             groupName: names,
             preset: isPublicSpace
                 ? CreateRoomPreset.publicChat

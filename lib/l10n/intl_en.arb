@@ -477,6 +477,10 @@
     "type": "String",
     "placeholders": {}
   },
+  "language": "Language",
+  "@language": {},
+  "systemLanguage": "Device language",
+  "@systemLanguage": {},
   "changeTheNameOfTheGroup": "Change the name of the group",
   "@changeTheNameOfTheGroup": {
     "type": "String",
@@ -2264,6 +2268,10 @@
       }
     }
   },
+  "unsupportedEncryptedMessage": "This message isn't supported by your version of Cynk. Please update to the latest version.",
+  "@unsupportedEncryptedMessage": {},
+  "downloadLatestVersion": "Download the latest version",
+  "@downloadLatestVersion": {},
   "unverified": "Unverified",
   "@unverified": {},
   "verified": "Verified",

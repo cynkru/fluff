@@ -8,7 +8,6 @@ import 'package:cynk/config/setting_keys.dart';
 import 'package:cynk/l10n/l10n.dart';
 import 'package:cynk/pages/chat/recording_input_row.dart';
 import 'package:cynk/pages/chat/recording_view_model.dart';
-import 'package:cynk/utils/other_party_can_receive.dart';
 import 'package:cynk/utils/platform_infos.dart';
 import 'package:cynk/widgets/avatar.dart';
 import 'package:cynk/widgets/hover_builder.dart';
@@ -31,19 +30,6 @@ class ChatInputRow extends StatelessWidget {
         controller.sendController.text.isNotEmpty ||
         controller.replyEvent != null ||
         controller.editEvent != null;
-
-    if (!controller.room.otherPartyCanReceiveMessages) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Text(
-            L10n.of(context).otherPartyNotLoggedIn,
-            style: theme.textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-        ),
-      );
-    }
 
     final selectedTextButtonStyle = TextButton.styleFrom(
       foregroundColor: theme.colorScheme.onTertiaryContainer,

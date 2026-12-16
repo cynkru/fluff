@@ -1,0 +1,54 @@
+name: Telegram Release Notifications
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram notification
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import urllib.request
+
+          release = json.loads(os.environ["GITHUB_EVENT_PATH"])
+          release = release["release"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+
+          text = (
+              f"🚀 <b>Новый релиз!</b>\n\n"
+              f"📦 <b>{repo}</b>\n"
+              f"🏷 Версия: <code>{release['tag_name']}</code>\n\n"
+              f"{release.get('body') or 'Описание отсутствует'}\n\n"
+              f"🔗 <a href=\"{release['html_url']}\">Открыть релиз</a>"
+          )
+
+          data = {
+              "chat_id": os.environ["CHAT_ID"],
+              "text": text,
+              "parse_mode": "HTML",
+              "disable_web_page_preview": True
+          }
+
+          if os.environ.get("THREAD_ID"):
+              data["message_thread_id"] = int(os.environ["THREAD_ID"])
+
+          request = urllib.request.Request(
+              f"https://api.telegram.org/bot{os.environ['BOT_TOKEN']}/sendMessage",
+              data=json.dumps(data).encode(),
+              headers={"Content-Type": "application/json"}
+          )
+
+          with urllib.request.urlopen(request) as response:
+              result = json.loads(response.read())
+              if not result["ok"]:
+                  raise RuntimeError(result)
+          PY

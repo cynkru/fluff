@@ -7,11 +7,9 @@ import 'package:matrix/matrix.dart';
 
 import 'package:cynk/config/themes.dart';
 import 'package:cynk/pages/archive/archive.dart';
-import 'package:cynk/pages/bootstrap/bootstrap_dialog.dart';
 import 'package:cynk/pages/chat/chat.dart';
 import 'package:cynk/pages/chat_access_settings/chat_access_settings_controller.dart';
 import 'package:cynk/pages/chat_details/chat_details.dart';
-import 'package:cynk/pages/chat_encryption_settings/chat_encryption_settings.dart';
 import 'package:cynk/pages/chat_list/chat_list.dart';
 import 'package:cynk/pages/chat_members/chat_members.dart';
 import 'package:cynk/pages/chat_permissions_settings/chat_permissions_settings.dart';
@@ -102,15 +100,6 @@ abstract class AppRoutes {
       path: '/configs',
       pageBuilder: (context, state) =>
           defaultPageBuilder(context, state, const ConfigViewer()),
-    ),
-    GoRoute(
-      path: '/backup',
-      redirect: loggedOutRedirect,
-      pageBuilder: (context, state) => defaultPageBuilder(
-        context,
-        state,
-        BootstrapDialog(wipe: state.uri.queryParameters['wipe'] == 'true'),
-      ),
     ),
     ShellRoute(
       // Never use a transition on the shell route. Changing the PageBuilder
@@ -374,15 +363,6 @@ abstract class AppRoutes {
                     context,
                     state,
                     ChatSearchPage(roomId: state.pathParameters['roomid']!),
-                  ),
-                  redirect: loggedOutRedirect,
-                ),
-                GoRoute(
-                  path: 'encryption',
-                  pageBuilder: (context, state) => defaultPageBuilder(
-                    context,
-                    state,
-                    const ChatEncryptionSettings(),
                   ),
                   redirect: loggedOutRedirect,
                 ),

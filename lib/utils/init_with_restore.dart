@@ -11,7 +11,6 @@ import 'package:cynk/utils/client_manager.dart';
 import 'package:cynk/utils/platform_infos.dart';
 
 class SessionBackup {
-  final String? olmAccount;
   final String accessToken;
   final String userId;
   final String homeserver;
@@ -19,7 +18,6 @@ class SessionBackup {
   final String? deviceName;
 
   const SessionBackup({
-    required this.olmAccount,
     required this.accessToken,
     required this.userId,
     required this.homeserver,
@@ -31,7 +29,6 @@ class SessionBackup {
       SessionBackup.fromJson(jsonDecode(json));
 
   factory SessionBackup.fromJson(Map<String, dynamic> json) => SessionBackup(
-    olmAccount: json['olm_account'],
     accessToken: json['access_token'],
     userId: json['user_id'],
     homeserver: json['homeserver'],
@@ -40,7 +37,6 @@ class SessionBackup {
   );
 
   Map<String, dynamic> toJson() => {
-    'olm_account': olmAccount,
     'access_token': accessToken,
     'user_id': userId,
     'homeserver': homeserver,
@@ -93,7 +89,6 @@ extension InitWithRestoreExtension on Client {
           storage?.write(
             key: storageKey,
             value: SessionBackup(
-              olmAccount: encryption?.pickledOlmAccount,
               accessToken: accessToken,
               deviceId: deviceId,
               homeserver: homeserver,
@@ -119,7 +114,6 @@ extension InitWithRestoreExtension on Client {
         final sessionBackup = SessionBackup.fromJsonString(sessionBackupString);
         await init(
           newToken: sessionBackup.accessToken,
-          newOlmAccount: sessionBackup.olmAccount,
           newDeviceID: sessionBackup.deviceId,
           newDeviceName: sessionBackup.deviceName,
           newHomeserver: Uri.tryParse(sessionBackup.homeserver),

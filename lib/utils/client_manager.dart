@@ -2,11 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:collection/collection.dart';
 import 'package:desktop_notifications/desktop_notifications.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_vodozemac/flutter_vodozemac.dart' as vod;
-import 'package:matrix/encryption/utils/key_verification.dart';
 import 'package:matrix/matrix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/html.dart' as html;
@@ -99,26 +96,17 @@ abstract class ClientManager {
           Uri.parse('native_executor.js'),
           timeout: const Duration(minutes: 1),
         )
-      : NativeImplementationsIsolate(
-          compute,
-          vodozemacInit: () => vod.init(wasmPath: './assets/assets/vodozemac/'),
-        );
+      : NativeImplementationsIsolate(compute);
 
   static Future<Client> createClient(
     String clientName,
     SharedPreferences store,
   ) async {
-    final shareKeysWith = AppSettings.shareKeysWith.value;
     final enableSoftLogout = AppSettings.enableSoftLogout.value;
 
     return Client(
       clientName,
       httpClient: CustomHttpClient.createHTTPClient(),
-      verificationMethods: {
-        KeyVerificationMethod.numbers,
-        if (kIsWeb || PlatformInfos.isMobile || PlatformInfos.isLinux)
-          KeyVerificationMethod.emoji,
-      },
       importantStateEvents: <String>{
         // To make room emotes work
         'im.ponies.room_emotes',
@@ -130,14 +118,7 @@ abstract class ClientManager {
         AuthenticationTypes.password,
         AuthenticationTypes.sso,
       },
-      nativeImplementations: nativeImplementations,
       defaultNetworkRequestTimeout: const Duration(minutes: 30),
-      enableDehydratedDevices: true,
-      shareKeysWith:
-          ShareKeysWith.values.singleWhereOrNull(
-            (share) => share.name == shareKeysWith,
-          ) ??
-          ShareKeysWith.all,
       convertLinebreaksInFormatting: false,
       onSoftLogout: enableSoftLogout
           ? (client) => client.refreshAccessToken()

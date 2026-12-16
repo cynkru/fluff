@@ -40,7 +40,6 @@ enum AppSettings<T> {
   showPresences<bool>('ru.cynk.show_presences', true),
   displayNavigationRail<bool>('ru.cynk.display_navigation_rail', true),
   experimentalVoip<bool>('ru.cynk.experimental_voip', false),
-  shareKeysWith<String>('ru.cynk.share_keys_with_2', 'all'),
   noEncryptionWarningShown<bool>(
     'ru.cynk.no_encryption_warning_shown',
     false,
@@ -52,6 +51,7 @@ enum AppSettings<T> {
   // colorSchemeSeed stored as ARGB int
   colorSchemeSeedInt<int>('ru.cynk.color_scheme_seed', 0xFF448AFF),
   emojiSuggestionLocale<String>('emoji_suggestion_locale', ''),
+  appLocale<String>('ru.cynk.app_locale', ''),
   enableSoftLogout<bool>('ru.cynk.enable_soft_logout', false),
   bubbleStyle<bool>('ru.cynk.bubbleStyle', false),
   useTestBackend<bool>('ru.cynk.use_test_backend', false);
@@ -63,6 +63,7 @@ enum AppSettings<T> {
 
   static SharedPreferences get store => _store!;
   static SharedPreferences? _store;
+  static final ValueNotifier<String?> localeNotifier = ValueNotifier(null);
 
   static Future<SharedPreferences> init({bool loadWebConfigFile = true}) async {
     if (AppSettings._store != null) return AppSettings.store;
@@ -116,6 +117,7 @@ enum AppSettings<T> {
       }
     }
 
+    localeNotifier.value = store.getString(AppSettings.appLocale.key);
     return store;
   }
 }

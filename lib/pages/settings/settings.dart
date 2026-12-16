@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:matrix/encryption.dart';
 import 'package:matrix/matrix.dart';
 
 import 'package:cynk/l10n/l10n.dart';
@@ -66,8 +64,6 @@ class SettingsController extends State<Settings> {
           useRootNavigator: false,
           context: context,
           title: L10n.of(context).areYouSureYouWantToLogout,
-          message: L10n.of(context).noBackupWarning,
-          isDestructive: cryptoIdentityConnected == false,
           okLabel: L10n.of(context).logout,
           cancelLabel: L10n.of(context).cancel,
         ) ==
@@ -150,44 +146,6 @@ class SettingsController extends State<Settings> {
     if (success.error == null) {
       updateProfile();
     }
-  }
-
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) => checkBootstrap());
-
-    super.initState();
-  }
-
-  void checkBootstrap() async {
-    final client = Matrix.of(context).client;
-    if (!client.encryptionEnabled) return;
-    await client.accountDataLoading;
-    await client.userDeviceKeysLoading;
-    if (client.prevBatch == null) {
-      await client.onSync.stream.first;
-    }
-
-    final state = await client.getCryptoIdentityState();
-    setState(() {
-      cryptoIdentityConnected = state.initialized && state.connected;
-    });
-  }
-
-  bool? cryptoIdentityConnected;
-
-  void firstRunBootstrapAction([_]) async {
-    if (cryptoIdentityConnected == true) {
-      showOkAlertDialog(
-        context: context,
-        title: L10n.of(context).chatBackup,
-        message: L10n.of(context).onlineKeyBackupEnabled,
-        okLabel: L10n.of(context).close,
-      );
-      return;
-    }
-    await context.push('/backup');
-    checkBootstrap();
   }
 
   @override

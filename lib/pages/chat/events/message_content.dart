@@ -2,8 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import 'package:go_router/go_router.dart';
-import 'package:matrix/encryption.dart';
 import 'package:matrix/matrix.dart';
 
 import 'package:cynk/config/setting_keys.dart';
@@ -11,11 +9,6 @@ import 'package:cynk/l10n/l10n.dart';
 import 'package:cynk/pages/chat/events/poll.dart';
 import 'package:cynk/pages/chat/events/video_player.dart';
 import 'package:cynk/pages/image_viewer/image_viewer.dart';
-import 'package:cynk/utils/adaptive_bottom_sheet.dart';
-import 'package:cynk/utils/date_time_extension.dart';
-import 'package:cynk/utils/matrix_sdk_extensions/matrix_locals.dart';
-import 'package:cynk/widgets/avatar.dart';
-import 'package:cynk/widgets/matrix.dart';
 import '../../../config/app_config.dart';
 import '../../../utils/event_checkbox_extension.dart';
 import '../../../utils/platform_infos.dart';
@@ -47,64 +40,35 @@ class MessageContent extends StatelessWidget {
     required this.selected,
   });
 
-  void _verifyOrRequestKey(BuildContext context) async {
-    final l10n = L10n.of(context);
-    if (event.content['can_request_session'] != true) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(event.calcLocalizedBodyFallback(MatrixLocals(l10n))),
-        ),
-      );
-      return;
-    }
-    final client = Matrix.of(context).client;
-    final state = await client.getCryptoIdentityState();
-    if (!state.connected) {
-      final success = await context.push('/backup');
-      if (success != true) return;
-    }
-    event.requestKey();
-    final sender = event.senderFromMemoryOrFallback;
-    await showAdaptiveBottomSheet(
-      context: context,
-      builder: (context) => Scaffold(
-        appBar: AppBar(
-          leading: CloseButton(onPressed: Navigator.of(context).pop),
-          title: Text(
-            l10n.whyIsThisMessageEncrypted,
-            style: const TextStyle(fontSize: 16),
-          ),
-        ),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Avatar(
-                  mxContent: sender.avatarUrl,
-                  name: sender.calcDisplayname(),
-                  presenceUserId: sender.stateKey,
-                  client: event.room.client,
-                ),
-                title: Text(sender.calcDisplayname()),
-                subtitle: Text(event.originServerTs.localizedTime(context)),
-                trailing: const Icon(Icons.lock_outlined),
-              ),
-              const Divider(),
-              Text(event.calcLocalizedBodyFallback(MatrixLocals(l10n))),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final fontSize =
         AppConfig.messageFontSize * AppSettings.fontSizeFactor.value;
     final buttonTextColor = textColor;
+    if (!event.redacted &&
+        event.body.startsWith('Unknown message format of type "')) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              L10n.of(context).unsupportedEncryptedMessage,
+              style: TextStyle(color: textColor, fontSize: fontSize),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  UrlLauncher(context, AppConfig.gitHubReleasesUrl).launchUrl(),
+              icon: const Icon(Icons.download_outlined),
+              label: Text(L10n.of(context).downloadLatestVersion),
+            ),
+          ],
+        ),
+      );
+    }
+
     switch (event.type) {
       case EventTypes.Message:
       case EventTypes.Encrypted:
@@ -193,7 +157,7 @@ class MessageContent extends StatelessWidget {
           case EventTypes.Encrypted:
             return _ButtonContent(
               textColor: buttonTextColor,
-              onPressed: () => _verifyOrRequestKey(context),
+              onPressed: null,
               icon: '🔒',
               label: L10n.of(context).encrypted,
               fontSize: fontSize,
@@ -380,7 +344,7 @@ class RedactionWidget extends StatelessWidget {
 }
 
 class _ButtonContent extends StatelessWidget {
-  final void Function() onPressed;
+  final void Function()? onPressed;
   final String label;
   final String icon;
   final Color? textColor;

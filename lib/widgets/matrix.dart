@@ -9,7 +9,6 @@ import 'package:desktop_notifications/desktop_notifications.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:matrix/encryption.dart';
 import 'package:matrix/matrix.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,7 +26,6 @@ import 'package:cynk/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:cynk/widgets/fluffy_chat_app.dart';
 import 'package:cynk/widgets/future_loading_dialog.dart';
 import '../config/setting_keys.dart';
-import '../pages/key_verification/key_verification_dialog.dart';
 import '../utils/account_bundles.dart';
 import '../utils/background_push.dart';
 import 'local_notifications_extension.dart';
@@ -167,7 +165,7 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
                 );
                 _registerSubs(_loginClientCandidate!.clientName);
                 _loginClientCandidate = null;
-                FluffyChatApp.router.go('/backup');
+                FluffyChatApp.router.go('/rooms');
               });
     if (widget.clients.isEmpty) widget.clients.add(candidate);
     return candidate;
@@ -176,8 +174,6 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
   Client? getClientByName(String name) =>
       widget.clients.firstWhereOrNull((c) => c.clientName == name);
 
-  final onRoomKeyRequestSub = <String, StreamSubscription>{};
-  final onKeyVerificationRequestSub = <String, StreamSubscription>{};
   final onNotification = <String, StreamSubscription>{};
   final onLoginStateChanged = <String, StreamSubscription<LoginState>>{};
   final onUiaRequest = <String, StreamSubscription<UiaRequest>>{};
@@ -223,40 +219,6 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
       );
       return;
     }
-    onRoomKeyRequestSub[name] ??= c.onRoomKeyRequest.stream.listen((
-      RoomKeyRequest request,
-    ) async {
-      if (widget.clients.any(
-        ((cl) =>
-            cl.userID == request.requestingDevice.userId &&
-            cl.identityKey == request.requestingDevice.curve25519Key),
-      )) {
-        Logs().i(
-          '[Key Request] Request is from one of our own clients, forwarding the key...',
-        );
-        await request.forwardKey();
-      }
-    });
-    onKeyVerificationRequestSub[name] ??= c.onKeyVerificationRequest.stream
-        .listen((KeyVerification request) async {
-          var hidPopup = false;
-          request.onUpdate = () {
-            if (!hidPopup &&
-                {
-                  KeyVerificationState.done,
-                  KeyVerificationState.error,
-                }.contains(request.state)) {
-              FluffyChatApp.router.pop('dialog');
-            }
-            hidPopup = true;
-          };
-          request.onUpdate = null;
-          hidPopup = true;
-          await KeyVerificationDialog(request: request).show(
-            FluffyChatApp.router.routerDelegate.navigatorKey.currentContext ??
-                context,
-          );
-        });
     onLoginStateChanged[name] ??= c.onLoginStateChanged.stream.listen((state) {
       final loggedInWithMultipleClients = widget.clients.length > 1;
       if (state == LoginState.loggedOut) {
@@ -278,7 +240,7 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
         }
       } else {
         FluffyChatApp.router.go(
-          state == LoginState.loggedIn ? '/backup' : '/home',
+          state == LoginState.loggedIn ? '/rooms' : '/home',
         );
       }
     });
@@ -294,10 +256,6 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
   }
 
   void _cancelSubs(String name) {
-    onRoomKeyRequestSub[name]?.cancel();
-    onRoomKeyRequestSub.remove(name);
-    onKeyVerificationRequestSub[name]?.cancel();
-    onKeyVerificationRequestSub.remove(name);
     onLoginStateChanged[name]?.cancel();
     onLoginStateChanged.remove(name);
     onNotification[name]?.cancel();
@@ -373,8 +331,6 @@ class MatrixState extends State<Matrix> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
 
-    onRoomKeyRequestSub.values.map((s) => s.cancel());
-    onKeyVerificationRequestSub.values.map((s) => s.cancel());
     onLoginStateChanged.values.map((s) => s.cancel());
     onNotification.values.map((s) => s.cancel());
     client.httpClient.close();

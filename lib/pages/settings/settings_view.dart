@@ -5,6 +5,7 @@ import 'package:matrix/matrix.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:cynk/config/app_config.dart';
+import 'package:cynk/config/setting_keys.dart';
 import 'package:cynk/l10n/l10n.dart';
 import 'package:cynk/utils/fluffy_share.dart';
 import 'package:cynk/utils/platform_infos.dart';
@@ -13,6 +14,66 @@ import 'package:cynk/widgets/matrix.dart';
 import '../../widgets/mxc_image_viewer.dart';
 import 'settings.dart';
 import 'dart:convert';
+
+const Map<String, String> _languageNames = {
+  'ar': 'العربية',
+  'be': 'Беларуская',
+  'bn': 'বাংলা',
+  'bo': 'བོད་སྐད་',
+  'ca': 'Català',
+  'cs': 'Čeština',
+  'da': 'Dansk',
+  'de': 'Deutsch',
+  'el': 'Ελληνικά',
+  'en': 'English',
+  'eo': 'Esperanto',
+  'es': 'Español',
+  'et': 'Eesti',
+  'eu': 'Euskara',
+  'fa': 'فارسی',
+  'fi': 'Suomi',
+  'fil': 'Filipino',
+  'fr': 'Français',
+  'ga': 'Gaeilge',
+  'gl': 'Galego',
+  'he': 'עברית',
+  'hi': 'हिन्दी',
+  'hr': 'Hrvatski',
+  'hu': 'Magyar',
+  'ia': 'Interlingua',
+  'id': 'Bahasa Indonesia',
+  'ie': 'Interlingue',
+  'it': 'Italiano',
+  'ja': '日本語',
+  'ka': 'ქართული',
+  'kab': 'Taqbaylit',
+  'ko': '한국어',
+  'lt': 'Lietuvių',
+  'lv': 'Latviešu',
+  'nb': 'Norsk Bokmål',
+  'nl': 'Nederlands',
+  'pl': 'Polski',
+  'pt': 'Português',
+  'pt_BR': 'Português (Brasil)',
+  'pt_PT': 'Português (Portugal)',
+  'ro': 'Română',
+  'ru': 'Русский',
+  'sk': 'Slovenčina',
+  'sl': 'Slovenščina',
+  'sq': 'Shqip',
+  'sr': 'Српски',
+  'sv': 'Svenska',
+  'ta': 'தமிழ்',
+  'te': 'తెలుగు',
+  'th': 'ไทย',
+  'tr': 'Türkçe',
+  'uk': 'Українська',
+  'uz': 'Oʻzbekcha',
+  'vi': 'Tiếng Việt',
+  'yue_Hant': '粵語',
+  'zh': '中文',
+  'zh_Hant': '繁體中文',
+};
 
 // Модель для бейджа
 class Badge {
@@ -54,6 +115,75 @@ class SettingsView extends StatelessWidget {
     }
     // Если почему-то нет - используем дефолтный
     return AppConfig.mainServer;
+  }
+
+  String _languageLabel(Locale locale) =>
+      _languageNames[locale.toString()] ??
+      _languageNames[locale.languageCode] ??
+      locale.toLanguageTag();
+
+  String _selectedLanguageLabel(BuildContext context) {
+    final localeCode = AppSettings.appLocale.value;
+    if (localeCode.isEmpty) return L10n.of(context).systemLanguage;
+    for (final locale in L10n.supportedLocales) {
+      if (locale.toString() == localeCode) return _languageLabel(locale);
+    }
+    return L10n.of(context).systemLanguage;
+  }
+
+  Future<void> _selectLanguage(BuildContext context) async {
+    final selectedLocale = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: false,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final currentLocale = AppSettings.appLocale.value;
+        return SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetContext).height * 0.8,
+            child: Column(
+              children: [
+                ListTile(
+                  title: Text(
+                    L10n.of(sheetContext).language,
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: L10n.supportedLocales.length + 1,
+                    itemBuilder: (context, index) {
+                      final isSystemLanguage = index == 0;
+                      final locale = isSystemLanguage
+                          ? null
+                          : L10n.supportedLocales[index - 1];
+                      final localeCode = locale?.toString() ?? '';
+                      return ListTile(
+                        leading: Icon(
+                          currentLocale == localeCode
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                        ),
+                        title: Text(
+                          locale == null
+                              ? L10n.of(context).systemLanguage
+                              : _languageLabel(locale),
+                        ),
+                        onTap: () => Navigator.of(context).pop(localeCode),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (selectedLocale == null) return;
+    await AppSettings.appLocale.setItem(selectedLocale);
+    AppSettings.localeNotifier.value = selectedLocale;
   }
 
   @override
@@ -221,12 +351,11 @@ class SettingsView extends StatelessWidget {
               },
             ),
             Divider(color: theme.dividerColor),
-            SwitchListTile.adaptive(
-              controlAffinity: ListTileControlAffinity.trailing,
-              value: controller.cryptoIdentityConnected == true,
-              secondary: const Icon(Icons.backup_outlined),
-              title: Text(L10n.of(context).chatBackup),
-              onChanged: controller.firstRunBootstrapAction,
+            ListTile(
+              leading: const Icon(Icons.language_outlined),
+              title: Text(L10n.of(context).language),
+              subtitle: Text(_selectedLanguageLabel(context)),
+              onTap: () => _selectLanguage(context),
             ),
             Divider(color: theme.dividerColor),
             ListTile(

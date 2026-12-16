@@ -7,34 +7,24 @@ import '../../utils/date_time_extension.dart';
 import '../../utils/matrix_sdk_extensions/device_extension.dart';
 import '../../widgets/matrix.dart';
 
-enum UserDeviceListItemAction { rename, remove, verify, block, unblock }
+enum UserDeviceListItemAction { rename, remove }
 
 class UserDeviceListItem extends StatelessWidget {
   final Device userDevice;
   final void Function(Device) remove;
   final void Function(Device) rename;
-  final void Function(Device) verify;
-  final void Function(Device) block;
-  final void Function(Device) unblock;
 
   const UserDeviceListItem(
     this.userDevice, {
     required this.remove,
     required this.rename,
-    required this.verify,
-    required this.block,
-    required this.unblock,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    final client = Matrix.of(context).client;
-    final keys = client
-        .userDeviceKeys[Matrix.of(context).client.userID]
-        ?.deviceKeys[userDevice.deviceId];
-    final isOwnDevice = userDevice.deviceId == client.deviceID;
-
+    final isOwnDevice =
+        userDevice.deviceId == Matrix.of(context).client.deviceID;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: Material(
@@ -52,22 +42,6 @@ class UserDeviceListItem extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined),
                   label: L10n.of(context).changeDeviceName,
                 ),
-                if (!isOwnDevice && keys != null) ...[
-                  if (!keys.blocked)
-                    AdaptiveModalAction(
-                      value: UserDeviceListItemAction.block,
-                      icon: const Icon(Icons.block_outlined),
-                      label: L10n.of(context).blockDevice,
-                      isDestructive: true,
-                    ),
-                  if (keys.blocked)
-                    AdaptiveModalAction(
-                      value: UserDeviceListItemAction.unblock,
-                      icon: const Icon(Icons.block),
-                      label: L10n.of(context).unblockDevice,
-                      isDestructive: true,
-                    ),
-                ],
                 if (!isOwnDevice)
                   AdaptiveModalAction(
                     value: UserDeviceListItemAction.remove,
@@ -85,27 +59,12 @@ class UserDeviceListItem extends StatelessWidget {
               case UserDeviceListItemAction.remove:
                 remove(userDevice);
                 break;
-              case UserDeviceListItemAction.verify:
-                verify(userDevice);
-                break;
-              case UserDeviceListItemAction.block:
-                block(userDevice);
-                break;
-              case UserDeviceListItemAction.unblock:
-                unblock(userDevice);
-                break;
             }
           },
-          leading: CircleAvatar(
+          leading: const CircleAvatar(
             foregroundColor: Colors.white,
-            backgroundColor: keys == null
-                ? Colors.grey[700]
-                : keys.blocked
-                    ? Colors.red
-                    : keys.verified
-                        ? Colors.green
-                        : Colors.orange,
-            child: Icon(userDevice.icon),
+            backgroundColor: Colors.grey,
+            child: Icon(Icons.devices_outlined),
           ),
           title: Text(
             userDevice.displayname,
@@ -115,21 +74,13 @@ class UserDeviceListItem extends StatelessWidget {
           subtitle: Text(
             L10n.of(context).lastActiveAgo(
               userDevice.lastSeenTs == null
-                  ? "Никогда"
+                  ? 'Никогда'
                   : DateTime.fromMillisecondsSinceEpoch(
                       userDevice.lastSeenTs!,
                     ).localizedTimeShort(context),
             ),
             style: const TextStyle(fontWeight: FontWeight.w300),
           ),
-          trailing: keys == null
-              ? null
-              : Text(
-                  keys.blocked ? L10n.of(context).blocked : '',
-                  style: TextStyle(
-                    color: keys.blocked ? Colors.red : null,
-                  ),
-                ),
         ),
       ),
     );

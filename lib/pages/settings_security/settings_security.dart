@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:matrix/matrix.dart';
 
-import 'package:cynk/config/setting_keys.dart';
 import 'package:cynk/l10n/l10n.dart';
 import 'package:cynk/widgets/adaptive_dialogs/show_ok_cancel_alert_dialog.dart';
 import 'package:cynk/widgets/adaptive_dialogs/show_text_input_dialog.dart';
@@ -92,13 +91,6 @@ class SettingsSecurityController extends State<SettingsSecurity> {
   }
 
   Future<void> dehydrateAction() => Matrix.of(context).dehydrateAction(context);
-
-  void changeShareKeysWith(ShareKeysWith? shareKeysWith) async {
-    if (shareKeysWith == null) return;
-    AppSettings.shareKeysWith.setItem(shareKeysWith.name);
-    Matrix.of(context).client.shareKeysWith = shareKeysWith;
-    setState(() {});
-  }
 
   @override
   Widget build(BuildContext context) => SettingsSecurityView(this);

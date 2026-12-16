@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:go_router/go_router.dart';
-import 'package:matrix/matrix.dart';
 
-import 'package:cynk/config/app_config.dart';
 import 'package:cynk/config/setting_keys.dart';
 import 'package:cynk/config/themes.dart';
 import 'package:cynk/l10n/l10n.dart';
-import 'package:cynk/utils/beautify_string_extension.dart';
 import 'package:cynk/utils/platform_infos.dart';
 import 'package:cynk/widgets/layouts/max_width_body.dart';
 import 'package:cynk/widgets/matrix.dart';
@@ -81,52 +78,13 @@ class SettingsSecurityView extends StatelessWidget {
                     onTap: () =>
                         context.go('/rooms/settings/security/ignorelist'),
                   ),
-                  if (Matrix.of(context).client.encryption != null) ...{
-                    if (PlatformInfos.isMobile)
-                      ListTile(
-                        trailing: const Icon(Icons.chevron_right_outlined),
-                        title: Text(L10n.of(context).appLock),
-                        subtitle: Text(L10n.of(context).appLockDescription),
-                        onTap: controller.setAppLockAction,
-                      ),
-                  },
-                  Divider(color: theme.dividerColor),
-                  ListTile(
-                    title: Text(
-                      L10n.of(context).shareKeysWith,
-                      style: TextStyle(
-                        color: theme.colorScheme.secondary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  if (PlatformInfos.isMobile)
+                    ListTile(
+                      trailing: const Icon(Icons.chevron_right_outlined),
+                      title: Text(L10n.of(context).appLock),
+                      subtitle: Text(L10n.of(context).appLockDescription),
+                      onTap: controller.setAppLockAction,
                     ),
-                    subtitle: Text(L10n.of(context).shareKeysWithDescription),
-                  ),
-                  ListTile(
-                    title: Material(
-                      borderRadius: BorderRadius.circular(
-                        AppConfig.borderRadius / 2,
-                      ),
-                      color: theme.colorScheme.onInverseSurface,
-                      child: DropdownButton<ShareKeysWith>(
-                        isExpanded: true,
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        borderRadius: BorderRadius.circular(
-                          AppConfig.borderRadius / 2,
-                        ),
-                        underline: const SizedBox.shrink(),
-                        value: Matrix.of(context).client.shareKeysWith,
-                        items: ShareKeysWith.values
-                            .map(
-                              (share) => DropdownMenuItem(
-                                value: share,
-                                child: Text(share.localized(L10n.of(context))),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: controller.changeShareKeysWith,
-                      ),
-                    ),
-                  ),
                   Divider(color: theme.dividerColor),
                   ListTile(
                     title: Text(
@@ -135,14 +93,6 @@ class SettingsSecurityView extends StatelessWidget {
                         color: theme.colorScheme.secondary,
                         fontWeight: FontWeight.bold,
                       ),
-                    ),
-                  ),
-                  ListTile(
-                    title: Text(L10n.of(context).yourPublicKey),
-                    leading: const Icon(Icons.vpn_key_outlined),
-                    subtitle: SelectableText(
-                      Matrix.of(context).client.fingerprintKey.beautified,
-                      style: const TextStyle(fontFamily: 'RobotoMono'),
                     ),
                   ),
                   if (capabilities?.mChangePassword?.enabled != false ||
@@ -180,20 +130,5 @@ class SettingsSecurityView extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-extension on ShareKeysWith {
-  String localized(L10n l10n) {
-    switch (this) {
-      case ShareKeysWith.all:
-        return l10n.allDevices;
-      case ShareKeysWith.crossVerifiedIfEnabled:
-        return l10n.crossVerifiedDevicesIfEnabled;
-      case ShareKeysWith.crossVerified:
-        return l10n.crossVerifiedDevices;
-      case ShareKeysWith.directlyVerifiedOnly:
-        return l10n.verifiedDevicesOnly;
-    }
   }
 }

@@ -103,7 +103,7 @@ class _IntroPageState extends State<IntroPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 32.0),
                       child: SelectableLinkify(
                         text: _useTestBackend 
-                            ? "🧪 Тестовый сервер Cynk (dev.cynk.ru)"
+                            ? "🧪 Тестовый сервер Cynk (devapi.cynk.space)"
                             : "👋 Привет! Это защищённый мессенджер на базе Matrix",
                         textScaleFactor: MediaQuery.textScalerOf(
                           context,

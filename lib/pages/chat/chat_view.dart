@@ -13,7 +13,6 @@ import 'package:cynk/pages/chat/chat.dart';
 import 'package:cynk/pages/chat/chat_app_bar_list_tile.dart';
 import 'package:cynk/pages/chat/chat_app_bar_title.dart';
 import 'package:cynk/pages/chat/chat_event_list.dart';
-import 'package:cynk/pages/chat/encryption_button.dart';
 import 'package:cynk/pages/chat/pinned_events.dart';
 import 'package:cynk/pages/chat/reply_display.dart';
 import 'package:cynk/utils/account_config.dart';

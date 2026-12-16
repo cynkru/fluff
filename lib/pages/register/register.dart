@@ -11,7 +11,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:cynk/l10n/l10n.dart';
 import 'package:cynk/utils/localized_exception_extension.dart';
 import 'package:cynk/widgets/future_loading_dialog.dart';
-import 'package:cynk/widgets/matrix.dart';
 import '../../utils/platform_infos.dart';
 import 'register_view.dart';
 
@@ -27,18 +26,18 @@ class RegisterController extends State<RegisterWithToken> {
   final TextEditingController tokenController = TextEditingController();
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController(); 
-  
+  final TextEditingController confirmPasswordController = TextEditingController();
+
   String? tokenError;
   String? usernameError;
   String? passwordError;
   String? termsError;
-  
+
   bool loading = false;
   bool showPassword = false;
   bool showConfirmPassword = false;
   bool termsAccepted = false;
-  
+
   String? confirmPassword;
 
   // URL политики конфиденциальности
@@ -46,7 +45,7 @@ class RegisterController extends State<RegisterWithToken> {
 
   void toggleShowPassword() =>
       setState(() => showPassword = !loading && !showPassword);
-      
+
   void toggleShowConfirmPassword() =>
       setState(() => showConfirmPassword = !loading && !showConfirmPassword);
 
@@ -85,7 +84,7 @@ class RegisterController extends State<RegisterWithToken> {
   Future<void> register() async {
     final username = _extractLocalPart(usernameController.text);
     final password = passwordController.text;
-    final confirmPassword = confirmPasswordController.text; 
+    final confirmPassword = confirmPasswordController.text;
     final token = tokenController.text;
 
     // Валидация
@@ -108,7 +107,7 @@ class RegisterController extends State<RegisterWithToken> {
     if (password.isEmpty) {
       setState(() => passwordError = L10n.of(context).pleaseEnterYourPassword);
       hasError = true;
-    } else if (password != confirmPassword) { 
+    } else if (password != confirmPassword) {
       setState(() => passwordError = L10n.of(context).passwordsDoNotMatch);
       hasError = true;
     } else {
@@ -128,9 +127,9 @@ class RegisterController extends State<RegisterWithToken> {
 
     try {
       final homeserver = widget.client.homeserver;
-      
+
       String? session;
-      
+
       var response = await http.post(
         Uri.parse('$homeserver/_matrix/client/v3/register'),
         headers: {'Content-Type': 'application/json'},
@@ -148,7 +147,7 @@ class RegisterController extends State<RegisterWithToken> {
 
       final sessionData = jsonDecode(response.body);
       session = sessionData['session'];
-      
+
       if (session == null) {
         setState(() => tokenError = 'Не удалось получить session');
         return;
@@ -173,7 +172,7 @@ class RegisterController extends State<RegisterWithToken> {
         // Успех! (если вдруг сразу зарегистрировало)
         final data = jsonDecode(response.body);
         final userId = data['user_id'];
-        
+
         await widget.client.login(
           LoginType.mLoginPassword,
           user: userId,
@@ -182,7 +181,7 @@ class RegisterController extends State<RegisterWithToken> {
         );
 
         if (mounted) {
-          context.go('/backup');
+          context.go('/rooms');
         }
         return;
       }
@@ -190,9 +189,8 @@ class RegisterController extends State<RegisterWithToken> {
       // Проверяем, что прошло
       final errorData = jsonDecode(response.body);
       final completed = errorData['completed'] as List? ?? [];
-      
+
       if (completed.contains('m.login.registration_token')) {
-        
         response = await http.post(
           Uri.parse('$homeserver/_matrix/client/v3/register'),
           headers: {'Content-Type': 'application/json'},
@@ -210,7 +208,7 @@ class RegisterController extends State<RegisterWithToken> {
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
           final userId = data['user_id'];
-          
+
           await widget.client.login(
             LoginType.mLoginPassword,
             user: userId,
@@ -219,7 +217,7 @@ class RegisterController extends State<RegisterWithToken> {
           );
 
           if (mounted) {
-            context.go('/backup');
+            context.go('/rooms');
           }
           return;
         }
@@ -231,7 +229,6 @@ class RegisterController extends State<RegisterWithToken> {
         // ШАГ 4: Завершение регистрации (m.login.dummy)
         // ============================================================
         if (termsCompleted.contains('m.login.terms')) {
-          
           final dummyResponse = await http.post(
             Uri.parse('$homeserver/_matrix/client/v3/register'),
             headers: {'Content-Type': 'application/json'},
@@ -249,7 +246,7 @@ class RegisterController extends State<RegisterWithToken> {
           if (dummyResponse.statusCode == 200) {
             final data = jsonDecode(dummyResponse.body);
             final userId = data['user_id'];
-            
+
             await widget.client.login(
               LoginType.mLoginPassword,
               user: userId,
@@ -258,7 +255,7 @@ class RegisterController extends State<RegisterWithToken> {
             );
 
             if (mounted) {
-              context.go('/backup');
+              context.go('/rooms');
             }
             return;
           } else {
@@ -274,7 +271,6 @@ class RegisterController extends State<RegisterWithToken> {
 
       // Если ничего не сработало
       setState(() => tokenError = errorData['error'] ?? 'Неизвестная ошибка регистрации');
-      
     } catch (exception) {
       print('❌ Исключение: $exception');
       setState(() => tokenError = exception.toString());

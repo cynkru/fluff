@@ -356,6 +356,10 @@
         "type": "String",
         "placeholders": {}
     },
+    "language": "Язык",
+    "@language": {},
+    "systemLanguage": "Язык устройства",
+    "@systemLanguage": {},
     "changeTheNameOfTheGroup": "Изменить название группы",
     "@changeTheNameOfTheGroup": {
         "type": "String",
@@ -1928,6 +1932,10 @@
             }
         }
     },
+    "unsupportedEncryptedMessage": "Сообщение не поддерживается в вашей версии Cynk. Пожалуйста, обновитесь до последней версии",
+    "@unsupportedEncryptedMessage": {},
+    "downloadLatestVersion": "Скачать последнюю версию",
+    "@downloadLatestVersion": {},
     "verified": "Проверено",
     "@verified": {
         "type": "String",

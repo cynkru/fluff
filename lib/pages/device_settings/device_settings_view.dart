@@ -49,20 +49,6 @@ class DevicesSettingsView extends StatelessWidget {
                   return Column(
                     mainAxisSize: .min,
                     children: [
-                      if (controller.chatBackupEnabled == false)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: ListTile(
-                            leading: const CircleAvatar(
-                              child: Icon(Icons.info_outlined),
-                            ),
-                            subtitle: Text(
-                              L10n.of(
-                                context,
-                              ).noticeChatBackupDeviceVerification,
-                            ),
-                          ),
-                        ),
                       if (controller.thisDevice != null) ...[
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -83,9 +69,6 @@ class DevicesSettingsView extends StatelessWidget {
                           controller.thisDevice!,
                           rename: controller.renameDeviceAction,
                           remove: (d) => controller.removeDevicesAction([d]),
-                          verify: controller.verifyDeviceAction,
-                          block: controller.blockDeviceAction,
-                          unblock: controller.unblockDeviceAction,
                         ),
                       ],
                       if (controller.notThisDevice.isNotEmpty)
@@ -129,9 +112,6 @@ class DevicesSettingsView extends StatelessWidget {
                   controller.notThisDevice[i],
                   rename: controller.renameDeviceAction,
                   remove: (d) => controller.removeDevicesAction([d]),
-                  verify: controller.verifyDeviceAction,
-                  block: controller.blockDeviceAction,
-                  unblock: controller.unblockDeviceAction,
                 );
               },
             );

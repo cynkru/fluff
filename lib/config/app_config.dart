@@ -24,8 +24,6 @@ abstract class AppConfig {
   static const String website = 'https://cynk.ru';
   static const String enablePushTutorial =
       'https://fluffy.chat/faq/#push_without_google_services';
-  static const String encryptionTutorial =
-      'https://fluffy.chat/faq/#how_to_use_end_to_end_encryption';
   static const String startChatTutorial =
       'https://fluffy.chat/faq/#how_do_i_find_other_users';
   static const String howDoIGetStickersTutorial =
@@ -35,12 +33,13 @@ abstract class AppConfig {
 
   static const String sourceCodeUrl =
       'https://github.com/krille-chan/fluffychat';
-  static const String supportUrl =
-      'https://support.cynk.ru';
+  static const String supportUrl = 'https://support.cynk.ru';
   static const String changelogUrl = 'https://changelog.cynk.ru';
   static const String gitHubRepo = 'cynkru/fluff';
   static const String gitHubLatestReleaseUrl =
       'https://api.github.com/repos/$gitHubRepo/releases/latest';
+  static const String gitHubReleasesUrl =
+      'https://github.com/$gitHubRepo/releases';
   static const String donationUrl = 'https://donation.cynk.ru';
 
   static const Set<String> defaultReactions = {'👍', '❤️', '😂', '😮', '😢'};
@@ -67,5 +66,5 @@ abstract class AppConfig {
   static const String pushIsolatePortName = 'push_isolate';
 
   static const String mainServer = 'https://api.cynk.space';
-  static const String devServer = 'https://s.dev.cynk.ru';
+  static const String devServer = 'https://devapi.cynk.space';
 }
