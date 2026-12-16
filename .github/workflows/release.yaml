@@ -255,6 +255,24 @@ jobs:
       
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Materialize flutter_webrtc plugin for CMake
+        shell: pwsh
+        run: |
+          $pluginLink = Join-Path $PWD 'windows/flutter/ephemeral/.plugin_symlinks/flutter_webrtc'
+          $plugin = (Get-Content .flutter-plugins-dependencies -Raw | ConvertFrom-Json).plugins.windows |
+            Where-Object name -eq 'flutter_webrtc'
+          if (-not $plugin) {
+            throw 'flutter_webrtc Windows plugin was not found in .flutter-plugins-dependencies'
+          }
+          $pluginSource = $plugin.path
+          if (-not (Test-Path -LiteralPath $pluginSource -PathType Container)) {
+            throw "flutter_webrtc plugin source does not exist: $pluginSource"
+          }
+          Remove-Item -LiteralPath $pluginLink -Force
+          New-Item -ItemType Directory -Path $pluginLink | Out-Null
+          Get-ChildItem -LiteralPath $pluginSource -Force |
+            Copy-Item -Destination $pluginLink -Recurse -Force
       
       - name: Build Windows (release)
         run: flutter build windows --release
